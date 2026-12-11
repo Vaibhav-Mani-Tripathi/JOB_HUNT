@@ -54,7 +54,6 @@ const CATEGORIES = [
 ];
 
 const JOBS_PER_PAGE = 30;
-const EXPIRY_DAYS   = 30;   // default if company provides no end date
 const WARN_DAYS     = 7;    // show "X days left" badge within this window
 const URGENT_DAYS   = 3;    // switch badge to red
 
@@ -70,38 +69,16 @@ let pastExpanded  = false;
 
 // ── Expiry helpers ────────────────────────────────────────────────────
 function getExpiryDate(job) {
-  // 1. Company-provided end date (most accurate)
-  if (job.end_date) {
-    try { return new Date(job.end_date + 'T23:59:59'); } catch {}
-  }
-  // 2. start_date + EXPIRY_DAYS
-  if (job.start_date) {
-    try {
-      const d = new Date(job.start_date + 'T00:00:00');
-      d.setDate(d.getDate() + EXPIRY_DAYS);
-      return d;
-    } catch {}
-  }
-  // 3. Parse relative posted_date string
-  const raw = (job.posted_date || '').toLowerCase();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  let daysAgo = 0;
-  if (raw.includes('today'))     daysAgo = 0;
-  else if (raw.includes('yesterday')) daysAgo = 1;
-  else {
-    const dm = raw.match(/(\d+)\+?\s*day/);   if (dm) daysAgo = +dm[1];
-    const wm = raw.match(/(\d+)\+?\s*week/);  if (wm) daysAgo = +wm[1] * 7;
-    const mm = raw.match(/(\d+)\+?\s*month/); if (mm) daysAgo = +mm[1] * 30;
-  }
-  const posted = new Date(today);
-  posted.setDate(posted.getDate() - daysAgo);
-  posted.setDate(posted.getDate() + EXPIRY_DAYS);
-  return posted;
+  // The feed only contains listings that were live at the last scrape, so a
+  // job is archived only when the company provides an end date that has passed.
+  if (!job.end_date) return null;
+  const d = new Date(job.end_date + 'T23:59:59');
+  return isNaN(d) ? null : d;
 }
 
 function daysLeft(job) {
-  return Math.ceil((getExpiryDate(job) - Date.now()) / 86400000);
+  const expiry = getExpiryDate(job);
+  return expiry ? Math.ceil((expiry - Date.now()) / 86400000) : Infinity;
 }
 
 function isExpired(job) { return daysLeft(job) <= 0; }
