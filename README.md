@@ -26,7 +26,7 @@ uv sync
 Or with pip:
 
 ```bash
-pip install .
+pip install langchain langchain-core langchain-groq python-dotenv requests
 ```
 
 Create your environment file:
