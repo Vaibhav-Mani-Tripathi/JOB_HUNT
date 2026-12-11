@@ -218,10 +218,11 @@ def scrape_company(company: dict) -> list:
         if jid not in cache or jid in new_ids:
             continue
         preserved = {k: cache[jid].get(k, "") for k in
-                     ("job_id", "start_date", "end_date", "time_left",
-                      "remote_type", "job_description", "experience")}
+                     ("job_id", "posted_date", "start_date", "end_date", "time_left",
+                      "remote_type", "job_description", "experience",
+                      "location", "department")}
         cache[jid] = {k: v for k, v in j.items() if k != "_posted_ts"}
-        cache[jid].update(preserved)
+        cache[jid].update({k: v for k, v in preserved.items() if v})
 
     save_cache(cid, cache)
     print(f"\n  Cache saved — {len(cache)} active jobs for {name}")
