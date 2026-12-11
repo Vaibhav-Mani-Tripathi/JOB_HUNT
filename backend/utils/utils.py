@@ -263,6 +263,12 @@ def sort_key(job: dict):
     return datetime.min
 
 
+def _csv_safe(value):
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def save_output(jobs: list) -> None:
     """Sort all jobs and write jobs.json + jobs.csv."""
     jobs.sort(key=sort_key, reverse=True)
@@ -281,5 +287,5 @@ def save_output(jobs: list) -> None:
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
-        w.writerows(jobs)
+        w.writerows({k: _csv_safe(v) for k, v in job.items()} for job in jobs)
     print(f"  Saved {len(jobs)} jobs → {csv_path}")
