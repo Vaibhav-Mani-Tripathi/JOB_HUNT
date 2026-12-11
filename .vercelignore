@@ -1,0 +1,9 @@
+# Only the static site in public/ is deployed; keep the Python scraper out
+# so Vercel does not try to build it as a serverless function.
+backend/
+data/
+main.py
+pyproject.toml
+uv.lock
+.python-version
+.github/

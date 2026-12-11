@@ -1,7 +1,7 @@
 [project]
-name = "openroles"
+name = "careercrawl"
 version = "0.1.0"
-description = "Add your description here"
+description = "Scrapes tech jobs from company career portals and filters them with an LLM."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
