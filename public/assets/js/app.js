@@ -190,7 +190,7 @@ function _matchJob(job, q, co, dep, loc, typ) {
     if (!hay.includes(activeChip.toLowerCase())) return false;
   }
   if (q) {
-    const hay = `${job.title} ${job.location} ${job.department} ${job.job_description}`.toLowerCase();
+    const hay = `${job.title} ${job.company} ${job.location} ${job.department} ${job.job_description}`.toLowerCase();
     if (!hay.includes(q)) return false;
   }
   return true;
