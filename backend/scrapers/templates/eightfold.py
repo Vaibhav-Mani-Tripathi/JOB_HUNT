@@ -219,9 +219,10 @@ def scrape_company(company: dict) -> list:
             continue
         preserved = {k: cache[jid].get(k, "") for k in
                      ("job_id", "posted_date", "start_date", "end_date", "time_left",
-                      "remote_type", "job_description", "experience")}
-        if not j["department"]:
-            preserved["department"] = cache[jid].get("department", "")
+                      "job_description", "experience")}
+        for k in ("location", "department", "remote_type"):
+            if not j.get(k):
+                preserved[k] = cache[jid].get(k, "")
         cache[jid] = {k: v for k, v in j.items() if k != "_posted_ts"}
         cache[jid].update(preserved)
 
