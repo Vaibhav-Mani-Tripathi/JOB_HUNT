@@ -265,8 +265,7 @@ def _fetch_listings(company: dict, session: requests.Session,
                 time.sleep(wait)
 
         if resp is None:
-            print(f"  ✗ Giving up at offset {offset} after {MAX_RETRIES} retries")
-            break
+            raise RuntimeError(f"listing fetch failed at offset {offset} after {MAX_RETRIES} retries")
 
         data     = resp.json()
         postings = data.get("jobPostings", [])

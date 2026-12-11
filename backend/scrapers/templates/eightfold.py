@@ -80,8 +80,7 @@ def _fetch_listings(company: dict, session: requests.Session) -> list:
                 time.sleep(wait)
 
         if resp is None:
-            print(f"  ✗ Giving up at start={start} after {MAX_RETRIES} retries")
-            break
+            raise RuntimeError(f"listing fetch failed at start={start} after {MAX_RETRIES} retries")
 
         data      = resp.json()
         positions = data.get("data", {}).get("positions", [])
