@@ -53,6 +53,12 @@ const CATEGORIES = [
   'DevOps', 'Architecture', 'Data Engineering', 'QA',
 ];
 
+// Extra search terms for chips whose label is not how postings spell it.
+const CHIP_KEYWORDS = {
+  'AI / ML': ['ai / ml', 'ai/ml', 'machine learning', 'artificial intelligence',
+              'deep learning', 'generative ai', 'genai', 'llm'],
+};
+
 const JOBS_PER_PAGE = 30;
 const WARN_DAYS     = 7;    // show "X days left" badge within this window
 const URGENT_DAYS   = 3;    // switch badge to red
@@ -187,7 +193,8 @@ function _matchJob(job, q, co, dep, loc, typ) {
   if (typ && job.employment_type !== typ) return false;
   if (activeChip) {
     const hay = `${job.title} ${job.department} ${job.job_description}`.toLowerCase();
-    if (!hay.includes(activeChip.toLowerCase())) return false;
+    const terms = CHIP_KEYWORDS[activeChip] || [activeChip.toLowerCase()];
+    if (!terms.some(t => hay.includes(t))) return false;
   }
   if (q) {
     const hay = `${job.title} ${job.company} ${job.location} ${job.department} ${job.job_description}`.toLowerCase();
