@@ -170,13 +170,15 @@ def save_cache(company_id: str, cache: dict) -> None:
 def run_llm_enrichment(new_jobs: list, blacklist: dict) -> tuple[list, dict]:
     """
     Run title pre-filter + LLM enrichment on new_jobs.
-    Returns (kept_jobs, newly_blacklisted).
+    Returns (kept_jobs, newly_blacklisted). Jobs whose LLM batch failed are
+    left out of both so the next run retries them.
     Mutates kept jobs in-place (adds experience, may update location/remote_type).
     """
     from datetime import datetime, timezone
 
     newly_blacklisted: dict = {}
     llm_candidates   : list = []
+    unclassified     : set  = set()
 
     for job in new_jobs:
         blocked, reason = _is_obviously_non_tech(job)
@@ -225,9 +227,8 @@ def run_llm_enrichment(new_jobs: list, blacklist: dict) -> tuple[list, dict]:
                               f"  exp={job.get('experience') or '-'}")
             except Exception as e:
                 print(f"  ⚠  LLM failed for batch {i // JOB_LLM_BATCH + 1}: {e}"
-                      f" — keeping all {len(batch)} job(s)")
-                for job in batch:
-                    job.setdefault("experience", "")
+                      f" — deferring {len(batch)} job(s) to the next run")
+                unclassified.update(job["job_id"] for job in batch)
             time.sleep(JOB_LLM_DELAY)
 
     if newly_blacklisted:
@@ -236,7 +237,8 @@ def run_llm_enrichment(new_jobs: list, blacklist: dict) -> tuple[list, dict]:
         print(f"\n  Blacklisted {len(newly_blacklisted)} non-tech job(s) "
               f"— saved to blacklist.json")
 
-    kept = [j for j in new_jobs if j["job_id"] not in newly_blacklisted]
+    kept = [j for j in new_jobs
+            if j["job_id"] not in newly_blacklisted and j["job_id"] not in unclassified]
     return kept, newly_blacklisted
 
 
