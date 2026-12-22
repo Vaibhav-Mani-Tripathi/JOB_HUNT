@@ -13,7 +13,7 @@ The LLM pipeline runs in two passes. For Workday portals, it first classifies al
 **Requirements:** Python 3.11+ and a [Groq API key](https://console.groq.com/) (free tier is enough).
 
 ```bash
-git clone https://github.com/KalyanM45/OpenRoles.git
+git clone https://github.com/Vaibhav-Mani_Tripathi/OpenRoles.git
 cd OpenRoles
 ```
 
